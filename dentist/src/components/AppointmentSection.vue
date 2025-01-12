@@ -1,10 +1,13 @@
 <template>
   <div class="max-h-full w-full lg:w-1/3 flex-col justify-center pb-4">
     <h2 class="pt-4 text-dentiq-h2 text-center">My Appointments</h2>
-    <div class="h-full space-y-4 p-6 w-fit overflow-y-scroll">
+    <div v-if="loading" class="h-full flex justify-center items-center">
+      <p>Loading appointments...</p>
+    </div>
+    <div v-else class="h-full space-y-4 p-6 w-fit overflow-y-scroll">
       <!-- Appointment Boxes -->
       <div
-        v-for="(appointment, index) in appointments"
+        v-for="(appointment, index) in appointmentsWithPatientDetails"
         :key="appointment._id"
         class="flex flex-wrap p-4 gap-4 bg-white border border-gray-300 rounded-lg justify-between items-stretch"
       >
@@ -17,11 +20,13 @@
                 appointment.date.split('-')[0]
               }}</span>
               <div class="flex gap-1">
-                <span class="text-dentiq-h3">{{
-                  new Date(appointment.date).toLocaleString('default', {
-                    month: 'short',
-                  })
-                }}</span>
+                <span class="text-dentiq-h3">
+                  {{
+                    new Date(appointment.date).toLocaleString('default', {
+                      month: 'short',
+                    })
+                  }}
+                </span>
                 <span class="text-dentiq-h3">{{
                   appointment.date.split('-')[2]
                 }}</span>
@@ -41,16 +46,14 @@
             <div class="flex items-center space-x-2 mt-1">
               <i class="pi pi-question w-5 h-5 text-gray-500"></i>
               <span class="text-xs md:text-sm">{{
-                appointment.reason_for_visit
-                  ? appointment.reason_for_visit
-                  : 'Reason Not Given'
+                appointment.reason_for_visit || 'Reason Not Given'
               }}</span>
             </div>
             <!-- Patient Name -->
             <div class="flex items-center space-x-2 mt-2">
               <i class="pi pi-user w-5 h-5 text-gray-500"></i>
               <span class="text-xs md:text-sm">
-                {{ appointment.patientId || 'Loading...' }}
+                {{ appointment.patient.fullname || 'Loading...' }}
               </span>
             </div>
           </div>
@@ -78,8 +81,9 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, defineProps, ref, onMounted } from 'vue';
+import { ref, defineProps, onMounted, watch } from 'vue';
 import CancelPopup from '@/components/CancelPopup.vue';
+import { fetchPatient } from '@/api';
 
 // Props
 const props = defineProps<{
@@ -94,21 +98,19 @@ const props = defineProps<{
   }[];
 }>();
 
-// Reactive state for patient details
-const patientDetails = reactive<
-  Record<string, { name: string; email: string }>
->({});
+const loading = ref(true);
+const appointmentsWithPatientDetails = ref([]);
 
 // Emit
-const emit = defineEmits(['cancel']);
+const emit = defineEmits(['cancel', 'loading-complete']);
 
 // Reactive State
 const cancelPopupVisible = ref(false);
 const selectedAppointmentId = ref<string | null>(null);
 
 // Cancel Appointment Logic
-const cancel = async (appointmentId: string) => {
-  emit('cancel', appointmentId); // Notify parent
+const cancel = (appointmentId: string) => {
+  emit('cancel', appointmentId);
   closeCancelPopup();
 };
 
@@ -121,4 +123,52 @@ const showCancelPopup = (appointmentId: string) => {
 const closeCancelPopup = () => {
   cancelPopupVisible.value = false;
 };
+
+// Fetch patient details and aggregate appointments
+const fetchBookings = async () => {
+  try {
+    const patientPromises = props.appointments.map(async (appointment) => {
+      try {
+        const response = await fetchPatient(appointment.patientId);
+        const patientDetails = response?.data?.user || {};
+        return {
+          ...appointment,
+          patient: {
+            fullname: patientDetails.fullname || 'Unknown',
+            email: patientDetails.email || 'N/A',
+          },
+        };
+      } catch (error) {
+        console.error(
+          `Failed to fetch patient data for ID ${appointment.patientId}:`,
+          error
+        );
+        return {
+          ...appointment,
+          patient: { fullname: 'Unknown', email: 'N/A' },
+        };
+      }
+    });
+
+    appointmentsWithPatientDetails.value = await Promise.all(patientPromises);
+    emit('loading-complete', false); // Notify parent that loading is complete
+  } catch (error) {
+    console.error('Error fetching patient details:', error);
+  } finally {
+    loading.value = false;
+  }
+};
+
+onMounted(async () => {
+  await fetchBookings();
+  setInterval(() => {}, 10000);
+});
+
+watch(
+  () => props.appointments,
+  async () => {
+    loading.value = true;
+    await fetchBookings();
+  }
+);
 </script>
