@@ -82,7 +82,6 @@ import 'vue3-datepicker';
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
 import { faTrash } from '@fortawesome/free-solid-svg-icons';
 import { fetchAppointments, postAppointments, deleteAppointments } from '@/api';
-import { useDentistStore } from '@/stores';
 
 // Fetch data
 const fetchData = async () => {
@@ -297,5 +296,7 @@ const confirmChanges = async () => {
   } finally {
     await fetchData();
   }
+
+  setTimeout(() => {}, 3000);
 };
 </script>

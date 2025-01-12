@@ -1,10 +1,5 @@
 import { defineStore } from 'pinia';
-import {
-  fetchAllAppointments,
-  postAppointments,
-  deleteAppointments,
-} from '@/api/bookingService';
-import { fetchClinics } from '@/api';
+import { fetchAllAppointments } from '@/api/bookingService';
 
 export const useAppointmentStore = defineStore('appointment', {
   state: () => ({

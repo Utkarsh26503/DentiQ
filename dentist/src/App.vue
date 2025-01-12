@@ -17,9 +17,8 @@ import { RouterView, useRouter } from 'vue-router';
 import 'primeicons/primeicons.css';
 import axios from 'axios';
 import { logout } from '@/utils/helpers';
-import { onBeforeMount, onMounted, ref } from 'vue';
+import { onMounted, ref } from 'vue';
 import Header from '@/components/shared/Header.vue';
-import { useDentistStore } from '@/stores';
 
 const BASE_URL = import.meta.env.VITE_API_GATEWAY;
 
@@ -68,5 +67,9 @@ onMounted(async () => {
   } finally {
     isLoading.value = false;
   }
+
+  setTimeout(() => {
+    isLoading.value = false;
+  }, 2000);
 });
 </script>

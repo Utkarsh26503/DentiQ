@@ -103,6 +103,9 @@ export const retrievePublishTopic = (
         case 'get':
           publishTopic = TOPICS.PUBLISH.AUTH_GET_RESPONSE;
           break;
+        case 'get-many':
+          publishTopic = TOPICS.PUBLISH.AUTH_GET_MANY_RESPONSE;
+          break;
         case 'update':
           publishTopic = TOPICS.PUBLISH.AUTH_UPDATE_RESPONSE;
           break;
@@ -270,6 +273,9 @@ export const retrieveSubscribedTopic = (
           break;
         case 'get':
           subscriptionTopic = TOPICS.SUBSCRIBE.AUTH_GET;
+          break;
+        case 'get-many':
+          subscriptionTopic = TOPICS.SUBSCRIBE.AUTH_GET_MANY;
           break;
         case 'update':
           subscriptionTopic = TOPICS.SUBSCRIBE.AUTH_UPDATE;
