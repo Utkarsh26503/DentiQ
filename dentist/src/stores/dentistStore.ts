@@ -1,4 +1,4 @@
-import import { defineStore } from 'pinia';
+import { defineStore } from 'pinia';
 import { fetchDentists } from '@/api';
 
 // Define a type for Dentist
