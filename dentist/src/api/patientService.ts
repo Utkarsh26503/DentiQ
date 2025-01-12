@@ -27,3 +27,29 @@ export async function fetchPatient(patientId: string): Promise<any> {
   const responseData = await response.json();
   return responseData;
 }
+
+export async function fetchPatients(patientIds: string[]): Promise<any> {
+  const token = localStorage.getItem('token');
+
+  const response = await fetch(`${BASE_URL}/auth/get-many`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ patientIds: patientIds }),
+  });
+
+  if (response.status === 401) {
+    logout();
+    return;
+  }
+
+  if (!response.ok) {
+    throw new Error(`Failed to fetch patient: ${response.statusText}`);
+  }
+
+  // Await and return the JSON response properly
+  const responseData = await response.json();
+  return responseData;
+}
