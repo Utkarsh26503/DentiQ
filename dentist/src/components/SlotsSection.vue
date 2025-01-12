@@ -304,5 +304,7 @@ const confirmChanges = async () => {
   } finally {
     await fetchData();
   }
+
+  setTimeout(() => {}, 3000);
 };
 </script>
