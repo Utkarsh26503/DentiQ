@@ -56,6 +56,13 @@
                 {{ appointment.patient.fullname || 'Loading...' }}
               </span>
             </div>
+            <!-- Patient Email -->
+            <div class="flex items-center space-x-2 mt-2">
+              <i class="pi pi-envelope w-5 h-5 text-gray-500"></i>
+              <span class="text-xs md:text-sm">
+                {{ appointment.patient.email || 'Loading...' }}
+              </span>
+            </div>
           </div>
         </div>
         <!-- Cancel Button -->
@@ -81,7 +88,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, defineProps, onMounted, watch } from 'vue';
+import { ref, defineProps, onMounted, watch, onBeforeMount } from 'vue';
 import CancelPopup from '@/components/CancelPopup.vue';
 import { fetchPatient } from '@/api';
 
@@ -134,8 +141,8 @@ const fetchBookings = async () => {
         return {
           ...appointment,
           patient: {
-            fullname: patientDetails.fullname || 'Unknown',
-            email: patientDetails.email || 'N/A',
+            fullname: patientDetails.fullname || 'Loading...',
+            email: patientDetails.email || 'Loading...',
           },
         };
       } catch (error) {
@@ -159,16 +166,13 @@ const fetchBookings = async () => {
   }
 };
 
-onMounted(async () => {
-  await fetchBookings();
-  setInterval(() => {}, 10000);
+onMounted(() => {
+  setInterval(() => {
+    fetchBookings();
+  }, 1000);
 });
 
-watch(
-  () => props.appointments,
-  async () => {
-    loading.value = true;
-    await fetchBookings();
-  }
-);
+onBeforeMount(async () => {
+  await fetchBookings();
+});
 </script>
