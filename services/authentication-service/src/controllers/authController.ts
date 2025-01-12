@@ -175,3 +175,24 @@ export const getUserById = async (userId: string): Promise<any> => {
     return { status: 500, message: 'Internal server error' };
   }
 };
+
+export const getUsersByIds = async (userIds: string[]): Promise<any> => {
+  try {
+    console.log('userIds:', userIds);
+    const users = await User.find({ _id: { $in: userIds } });
+    if (!users) {
+      return { status: 404, message: 'User not found' };
+    }
+    return {
+      status: 200,
+      users: users.map((user) => ({
+        _id: user._id,
+        email: user.email,
+        fullname: user.fullname,
+      })),
+    };
+  } catch (error) {
+    console.error('Error retrieving user:', error);
+    return { status: 500, message: 'Internal server error' };
+  }
+};

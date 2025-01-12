@@ -41,6 +41,7 @@ export const TOPICS = {
 
     AUTH_CREATE: 'auth/create/response',
     AUTH_GET: 'auth/get/response',
+    AUTH_GET_MANY: 'auth/get-many/response',
     AUTH_UPDATE: 'auth/update/response',
     AUTH_DELETE: 'auth/delete/response',
     AUTH_QUERY: 'auth/query/response',
@@ -51,6 +52,7 @@ export const TOPICS = {
     `${string}_${
       | 'CREATE'
       | 'GET'
+      | 'GET_MANY'
       | 'UPDATE'
       | 'DELETE'
       | 'DELETE_MANY'
@@ -105,6 +107,7 @@ export const TOPICS = {
     AUTH_CREATE_RESPONSE: 'gateway/auth/create/response',
     AUTH_LOGIN_RESPONSE: 'gateway/auth/login/response',
     AUTH_GET_RESPONSE: 'gateway/auth/get/response',
+    AUTH_GET_MANY_RESPONSE: 'gateway/auth/get-many/response',
     AUTH_UPDATE_RESPONSE: 'gateway/auth/update/response',
     AUTH_DELETE_RESPONSE: 'gateway/auth/delete/response',
     AUTH_QUERY_RESPONSE: 'gateway/auth/query/response',
@@ -114,6 +117,7 @@ export const TOPICS = {
     `${string}_${
       | 'CREATE'
       | 'GET'
+      | 'GET_MANY'
       | 'UPDATE'
       | 'DELETE'
       | 'DELETE_MANY'

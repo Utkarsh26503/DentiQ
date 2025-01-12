@@ -8,6 +8,7 @@ import {
   refreshAuthToken,
   getTokensBySessionId,
   getUserById,
+  getUsersByIds,
 } from '../controllers/authController';
 
 dotenv.config();
@@ -48,6 +49,7 @@ mqttClient.on('connect', () => {
       TOPICS.SUBSCRIBE.AUTH_VALIDATE_TOKEN,
       TOPICS.SUBSCRIBE.AUTH_VALIDATE_SESSION,
       TOPICS.SUBSCRIBE.AUTH_GET,
+      TOPICS.SUBSCRIBE.AUTH_GET_MANY,
     ],
     { qos: 2 },
     (err) => {
@@ -105,6 +107,15 @@ mqttClient.on('message', async (topic, message) => {
       const { patientId } = JSON.parse(payload);
       const result = await getUserById(patientId);
       publishMessage(`${TOPICS.PUBLISH.AUTH_GET}/${correlationId}`, result);
+    } else if (topic === TOPICS.SUBSCRIBE.AUTH_GET_MANY) {
+      console.log('Payload:', payload);
+      const { patientIds } = JSON.parse(payload);
+      console.log('Patient IDs:', patientIds);
+      const result = await getUsersByIds(patientIds);
+      publishMessage(
+        `${TOPICS.PUBLISH.AUTH_GET_MANY}/${correlationId}`,
+        result
+      );
     }
   } catch (err) {
     const errorMessage = err instanceof Error ? err.message : 'Unknown error';
